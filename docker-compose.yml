@@ -1,0 +1,164 @@
+version: '3.8'
+
+services:
+  # Banco de dados PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: bi_postgres
+    environment:
+      POSTGRES_DB: plataforma_bi
+      POSTGRES_USER: bi_user
+      POSTGRES_PASSWORD: bi_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./packages/shared/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - bi_network
+
+  # Redis para cache e sessões
+  redis:
+    image: redis:7-alpine
+    container_name: bi_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - bi_network
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./packages/api-gateway
+      dockerfile: Dockerfile
+    container_name: bi_api_gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://bi_user:bi_password@postgres:5432/plataforma_bi
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=your_jwt_secret_here
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - bi_network
+    volumes:
+      - ./packages/api-gateway:/app
+      - /app/node_modules
+
+  # Serviço de Autenticação
+  auth-service:
+    build:
+      context: ./packages/auth-service
+      dockerfile: Dockerfile
+    container_name: bi_auth_service
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://bi_user:bi_password@postgres:5432/plataforma_bi
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=your_jwt_secret_here
+      - OAUTH_GOOGLE_CLIENT_ID=your_google_client_id
+      - OAUTH_GOOGLE_CLIENT_SECRET=your_google_client_secret
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - bi_network
+    volumes:
+      - ./packages/auth-service:/app
+      - /app/node_modules
+
+  # Serviço CRM
+  crm-service:
+    build:
+      context: ./packages/crm-service
+      dockerfile: Dockerfile
+    container_name: bi_crm_service
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://bi_user:bi_password@postgres:5432/plataforma_bi
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - bi_network
+    volumes:
+      - ./packages/crm-service:/app
+      - /app/node_modules
+
+  # Serviço de Análise de Risco
+  risk-service:
+    build:
+      context: ./packages/risk-service
+      dockerfile: Dockerfile
+    container_name: bi_risk_service
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://bi_user:bi_password@postgres:5432/plataforma_bi
+      - REDIS_URL=redis://redis:6379
+      - SERASA_API_KEY=mock_serasa_key
+      - SPC_API_KEY=mock_spc_key
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - bi_network
+    volumes:
+      - ./packages/risk-service:/app
+      - /app/node_modules
+
+  # Serviço de BI e Relatórios
+  bi-service:
+    build:
+      context: ./packages/bi-service
+      dockerfile: Dockerfile
+    container_name: bi_bi_service
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://bi_user:bi_password@postgres:5432/plataforma_bi
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - bi_network
+    volumes:
+      - ./packages/bi-service:/app
+      - /app/node_modules
+
+  # Frontend React
+  frontend:
+    build:
+      context: ./packages/frontend
+      dockerfile: Dockerfile
+    container_name: bi_frontend
+    ports:
+      - "3100:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:3000
+      - REACT_APP_WS_URL=ws://localhost:3000
+    depends_on:
+      - api-gateway
+    networks:
+      - bi_network
+    volumes:
+      - ./packages/frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
+
+networks:
+  bi_network:
+    driver: bridge

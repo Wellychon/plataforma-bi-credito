@@ -1,0 +1,28 @@
+{
+  "name": "@plataforma-bi/shared",
+  "version": "1.0.0",
+  "description": "Shared utilities, models and database migrations",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "migrate": "knex migrate:latest",
+    "migrate:rollback": "knex migrate:rollback",
+    "migrate:make": "knex migrate:make",
+    "seed": "knex seed:run"
+  },
+  "dependencies": {
+    "knex": "^3.0.1",
+    "pg": "^8.11.3",
+    "bcryptjs": "^2.4.3",
+    "joi": "^17.11.0",
+    "moment": "^2.29.4"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.8.6",
+    "@types/pg": "^8.10.7",
+    "typescript": "^5.2.2"
+  }
+}

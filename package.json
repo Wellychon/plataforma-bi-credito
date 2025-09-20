@@ -1,0 +1,48 @@
+{
+  "name": "plataforma-bi-credito",
+  "version": "1.0.0",
+  "description": "Plataforma BI de Análise de Crédito, Risco e CRM - SaaS White Label",
+  "main": "index.js",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api-gateway\" \"npm run dev:auth\" \"npm run dev:crm\" \"npm run dev:risk\" \"npm run dev:bi\" \"npm run dev:whitelabel\" \"npm run dev:frontend\"",
+    "dev:api-gateway": "cd packages/api-gateway && npm run dev",
+    "dev:auth": "cd packages/auth-service && npm run dev",
+    "dev:crm": "cd packages/crm-service && npm run dev",
+    "dev:risk": "cd packages/risk-service && npm run dev",
+    "dev:bi": "cd packages/bi-service && npm run dev",
+    "dev:whitelabel": "cd packages/whitelabel-service && npm run dev",
+    "dev:frontend": "cd packages/frontend && npm run dev",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "migrate": "cd packages/shared && npm run migrate",
+    "seed": "cd packages/shared && npm run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "crm",
+    "risk-analysis",
+    "bi",
+    "saas",
+    "white-label"
+  ],
+  "author": "Plataforma BI Team",
+  "license": "MIT",
+  "dependencies": {
+    "@faker-js/faker": "^10.0.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pdfkit": "^0.17.2",
+    "pg": "^8.16.3"
+  }
+}
